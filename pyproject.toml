@@ -1,0 +1,67 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "subplots"
+version = "0.2.0"
+description = "2.5D publication-ready figures of subcortical nuclei (amygdala, hippocampus, thalamus) from pre-computed scalar values."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "BSD-3-Clause" }
+authors = [
+    { name = "Alice Ballerini", email = "alice.ballerini@unimore.it" },
+    { name = "Sara Larivière",  email = "Sara.Lariviere@usherbrooke.ca" },
+    { name = "Anna Elisabetta Vaudano", email = "annaelisabetta.vaudano@unimore.it"  },
+]
+keywords = [
+    "neuroimaging",
+    "subcortical",
+    "amygdala",
+    "hippocampus",
+    "thalamus",
+    "visualization",
+    "FreeSurfer",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: BSD License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Visualization",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+    "Operating System :: OS Independent",
+]
+
+dependencies = [
+    "numpy>=1.23",
+    "Pillow>=9.0",
+    "matplotlib>=3.6",
+]
+
+[project.urls]
+Homepage = "https://github.com/aliceballerini/SubPlots-Toolbox"
+Repository = "https://github.com/aliceballerini/SubPlots-Toolbox"
+Issues = "https://github.com/aliceballerini/SubPlots-Toolbox/issues"
+
+# One console-script entry point per structure, following the amy-plot /
+# hippo-plot / thal-plot naming convention already used throughout the CLIs.
+[project.scripts]
+amy-plot = "subplots.scripts.amy_plot:main"
+hippo-plot = "subplots.scripts.hippo_plot:main"
+thal-plot = "subplots.scripts.thal_plot:main"
+
+[tool.setuptools]
+packages = ["subplots", "subplots.scripts"]
+
+# Bundles the NPZ templates and any custom colormap CSVs into the wheel.
+# MANIFEST.in mirrors this for the sdist -- keep both in sync.
+[tool.setuptools.package-data]
+subplots = [
+    "data/templates/signature/*.npz",
+    "cmaps/*.csv",
+]
