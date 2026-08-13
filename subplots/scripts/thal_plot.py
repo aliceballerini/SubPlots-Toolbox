@@ -5,8 +5,10 @@ thal_plot.py
 Renders 2.5D visualisations of thalamus subregions from normalised
 polygon templates (.npz) and per-region scalar values (.csv). Supports two
 official presets (light, dark) and full manual parameter control via CLI
-flags. If --vmin/--vmax are omitted, a symmetric range is auto-computed
-from --values_csv so the diverging colormap is always centered at zero.
+flags. If --vmin/--vmax are omitted, the colormap range is auto-computed
+from --values_csv: symmetric around zero when the data crosses zero (so the
+diverging colormap stays centered at zero), or the literal data range when
+the data is single-sign (e.g. raw volumes).
 
 Usage:
     thal-plot --preset light --cmap RdBu_r \\
@@ -714,14 +716,27 @@ Advanced (full manual control):
                 "  Either pass --vmin/--vmax explicitly, or provide --values_csv so the range can be "
                 "computed automatically."
             )
-        max_abs = float(np.nanmax(np.abs(np.asarray(all_vals, dtype=float))))
-        if not np.isfinite(max_abs) or max_abs == 0:
+        arr = np.asarray(all_vals, dtype=float)
+        data_min = float(np.nanmin(arr))
+        data_max = float(np.nanmax(arr))
+        if not np.isfinite(data_min) or not np.isfinite(data_max) or data_min == data_max:
             raise SystemExit(
                 "[ERROR] Could not infer a valid vmin/vmax range from --values_csv "
-                "(all-zero or non-finite data). Pass --vmin/--vmax explicitly instead."
+                "(constant or non-finite data). Pass --vmin/--vmax explicitly instead."
             )
-        vmin, vmax = -max_abs, max_abs
-        print(f"[INFO] --vmin/--vmax not provided: auto-computed symmetric range [{vmin:.4g}, {vmax:.4g}] from data.")
+        if data_min < 0 < data_max:
+            # Data crosses zero (e.g. z-scores, effect sizes): use a symmetric range
+            # so the diverging colormap's white point sits exactly at zero.
+            max_abs = max(abs(data_min), abs(data_max))
+            vmin, vmax = -max_abs, max_abs
+            print(f"[INFO] --vmin/--vmax not provided: data crosses zero, auto-computed "
+                  f"symmetric range [{vmin:.4g}, {vmax:.4g}] from data.")
+        else:
+            # Data is single-sign (e.g. raw volumes in mm^3): a symmetric range around
+            # zero would waste half the colormap, so use the literal data range instead.
+            vmin, vmax = data_min, data_max
+            print(f"[INFO] --vmin/--vmax not provided: data does not cross zero, "
+                  f"auto-computed literal range [{vmin:.4g}, {vmax:.4g}] from data.")
 
     if vmin >= vmax:
         raise SystemExit(f"[ERROR] --vmin ({vmin}) must be less than --vmax ({vmax})")

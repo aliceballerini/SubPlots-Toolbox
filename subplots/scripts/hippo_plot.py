@@ -5,8 +5,10 @@ hippo_plot.py — Hippocampus 2.5D rendering engine and CLI entrypoint.
 Renders 2.5D visualisations of hippocampus subregions from normalised
 polygon templates (.npz) and per-region scalar values (.csv). Supports two
 official presets (light, dark) and full manual parameter control via CLI
-flags. If --vmin/--vmax are omitted, a symmetric range is auto-computed
-from --values_csv so the diverging colormap is always centered at zero.
+flags. If --vmin/--vmax are omitted, the colormap range is auto-computed
+from --values_csv: symmetric around zero when the data crosses zero (so the
+diverging colormap stays centered at zero), or the literal data range when
+the data is single-sign (e.g. raw volumes).
 
 Usage:
     hippo-plot --preset light --cmap RdBu_r \\
