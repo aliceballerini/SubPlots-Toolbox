@@ -383,10 +383,15 @@ def load_values_csv_by_hemi(csv_path: str) -> Tuple[Dict[str, float], Dict[str, 
         cols = [c.strip().lower() for c in rdr.fieldnames]
         has_hemi = "hemi" in cols
 
+        skipped_hemi = 0
         for row in rdr:
-            region = row.get("region") or row.get("Region") or row.get("REGION")
-            value = row.get("value") or row.get("Value") or row.get("VALUE")
-            hemi = row.get("hemi") or row.get("Hemi") or row.get("HEMI")
+            # Normalize keys once so header casing (e.g. "HeMi", "REGION") never
+            # causes a row to be silently dropped further down.
+            row = {(k or "").strip().lower(): v for k, v in row.items()}
+
+            region = row.get("region")
+            value = row.get("value")
+            hemi = row.get("hemi")
 
             if region is None or value is None:
                 continue
@@ -404,10 +409,15 @@ def load_values_csv_by_hemi(csv_path: str) -> Tuple[Dict[str, float], Dict[str, 
                 elif h == "rh":
                     values_rh[region] = v
                 else:
+                    skipped_hemi += 1
                     continue
             else:
                 values_lh[region] = v
                 values_rh[region] = v
+
+    if skipped_hemi:
+        print(f"[WARN] {skipped_hemi} row(s) in {csv_path} skipped: unrecognized "
+              f"'hemi' value (expected one of lh/rh/left/right/l/r).")
 
     return values_lh, values_rh
 
