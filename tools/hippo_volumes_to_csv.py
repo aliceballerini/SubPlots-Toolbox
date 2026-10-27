@@ -21,6 +21,13 @@ if not file_path.is_dir():
 lh_file = file_path.joinpath("lh.hippoSfVolumes.txt")
 rh_file = file_path.joinpath("rh.hippoSfVolumes.txt")
 
+if lh_file.exists():
+    flag = "new"
+else
+    lh_file = file_path.joinpath("hipposubfields.lh.T1.v22.stats")
+    rh_file = file_path.joinpath("hipposubfields.rh.T1.v22.stats")
+    flag = "old"
+
 # Output file
 out_file = Path("hippNucVolumes.csv")
 
@@ -59,25 +66,42 @@ region_order = [
     "tail",
 ]
 
-
-def read_fs_file(filename):
-    values = {}
-    with open(filename) as f:
-        for line in f:
-            parts = line.strip().split()
-            if len(parts) != 2:
-                continue
-            region, value = parts
-            values[region] = float(value)
+if flag=="new":
+    def read_fs_file(filename):
+        values = {}
+        with open(filename) as f:
+            for line in f:
+                parts = line.strip().split()
+                if len(parts) != 2:
+                    continue
+                region, value = parts
+                values[region] = float(value)
+            
+        vols = dict.fromkeys(region_order, 0)
         
-    vols = dict.fromkeys(region_order, 0)
-    
-    for region, value in values.items():
-        if region in region_map:
-            vols[region_map[region]] += value
-    
-    return vols
-
+        for region, value in values.items():
+            if region in region_map:
+                vols[region_map[region]] += value
+        
+        return vols
+else:
+    def read_fs_file(filename):
+        values = {}
+        with open(filename) as f:
+            for line in f:
+                parts = line.strip().split()
+                if len(parts) != 5:
+                    continue
+                region, value = parts[4], parts[3]
+                values[region] = float(value)
+            
+        vols = dict.fromkeys(region_order, 0)
+        
+        for region, value in values.items():
+            if region in region_map:
+                vols[region_map[region]] += value
+        
+        return vols
 
 lh = read_fs_file(lh_file)
 rh = read_fs_file(rh_file)
