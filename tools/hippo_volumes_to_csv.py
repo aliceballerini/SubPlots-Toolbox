@@ -23,7 +23,7 @@ rh_file = file_path.joinpath("rh.hippoSfVolumes.txt")
 
 if lh_file.exists():
     flag = "new"
-else
+else:
     lh_file = file_path.joinpath("hipposubfields.lh.T1.v22.stats")
     rh_file = file_path.joinpath("hipposubfields.rh.T1.v22.stats")
     flag = "old"
