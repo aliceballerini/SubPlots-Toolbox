@@ -22,7 +22,7 @@ in_file = file_path.joinpath("ThalamicNuclei.volumes.txt")
 
 if in_file.exists():
     flag = "new"
-else
+else:
     lh_file = file_path.joinpath("thalamic-nuclei.lh.v13.T1.stats")
     rh_file = file_path.joinpath("thalamic-nuclei.rh.v13.T1.stats")
     flag = "old"
