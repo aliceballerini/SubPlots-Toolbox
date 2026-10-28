@@ -23,7 +23,7 @@ rh_file = file_path.joinpath("rh.amygNucVolumes.txt")
 
 if lh_file.exists():
     flag = "new"
-else
+else:
     lh_file = file_path.joinpath("amygdalar-nuclei.lh.T1.v22.stats")
     rh_file = file_path.joinpath("amygdalar-nuclei.rh.T1.v22.stats")
     flag = "old"
