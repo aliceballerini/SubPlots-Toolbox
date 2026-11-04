@@ -21,6 +21,13 @@ if not file_path.is_dir():
 lh_file = file_path.joinpath("lh.amygNucVolumes.txt")
 rh_file = file_path.joinpath("rh.amygNucVolumes.txt")
 
+if lh_file.exists():
+    flag = "new"
+else:
+    lh_file = file_path.joinpath("amygdalar-nuclei.lh.T1.v22.stats")
+    rh_file = file_path.joinpath("amygdalar-nuclei.rh.T1.v22.stats")
+    flag = "old"
+
 # Output file
 out_file = Path("amygNucVolumes.csv")
 
@@ -50,17 +57,28 @@ region_order = [
     "Paralaminar-nucleus",
 ]
 
-
-def read_fs_file(filename):
-    values = {}
-    with open(filename) as f:
-        for line in f:
-            parts = line.strip().split()
-            if len(parts) != 2:
-                continue
-            region, value = parts
-            values[region] = float(value)
-    return values
+if flag == "new":
+    def read_fs_file(filename):
+        values = {}
+        with open(filename) as f:
+            for line in f:
+                parts = line.strip().split()
+                if len(parts) != 2:
+                    continue
+                region, value = parts
+                values[region] = float(value)
+        return values
+else:
+    def read_fs_file(filename):
+        values = {}
+        with open(filename) as f:
+            for line in f:
+                parts = line.strip().split()
+                if len(parts) != 5:
+                    continue
+                region, value = parts[4], parts[3]
+                values[region] = float(value)
+        return values    
 
 
 lh = read_fs_file(lh_file)
