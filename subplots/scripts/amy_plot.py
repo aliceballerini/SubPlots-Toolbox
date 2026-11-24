@@ -561,86 +561,81 @@ def main():
     )
 
     ap = argparse.ArgumentParser(
-        description="Amygdala — 2.5D subregion renderer.",
+        prog="amy-plot",
+        usage="%(prog)s --preset {light,dark} --values_csv CSV --out PNG [options]",
+        description="Amygdala nuclei: 2.5D figure (left + right hemisphere) "
+                    "from a CSV of region-wise values.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
-Quick start with preset (recommended -- vmin/vmax auto-computed from data):
-  amy-plot --preset light --cmap RdBu_r \\
-             --values_csv examples/amy_values.csv --out out/amy_light.png
+regions:
+  lateral, basal, accessory_basal, paralaminar, central, medial,
+  cortical, anterior_amygdaloid, corticoamygdaloid
 
-  amy-plot --preset dark  --cmap RdBu_r \\
-             --values_csv examples/amy_values.csv --out out/amy_dark.png
-
-Explicit vmin/vmax (overrides auto range):
-  amy-plot --preset light --cmap RdBu_r --vmin -2 --vmax 2 \\
-             --values_csv examples/amy_values.csv --out out/amy_light.png
-
-Advanced (full manual control):
-  amy-plot --npz_lh subseg_core/data/templates/signature/signature_amy_lh_norm.npz \\
-             --npz_rh subseg_core/data/templates/signature/signature_amy_rh_norm.npz \\
-             --cmap RdBu_r --vmin -2 --vmax 2 \\
-             --values_csv examples/amy_values.csv --out out/amy_light.png \\
-             --base_gray 250 --edges_color dark ...
-"""
+examples:
+  amy-plot --preset light --cmap RdBu_r --values_csv examples/amy_values.csv --out out/amy_light.png
+  amy-plot --preset dark --cmap RdBu_r --vmin -2 --vmax 2 \\
+      --values_csv examples/amy_values.csv --out out/amy_dark.png
+""",
     )
 
-    # preset (optional)
-    ap.add_argument(
+    # ---- main options ----
+    main_opts = ap.add_argument_group("main options")
+    main_opts.add_argument(
         "--preset", default=None, choices=["light", "dark"],
-        help=(
-            "Load all aesthetic parameters from an official preset "
-            "(light or dark). --cmap, --vmin, --vmax, --values_csv and --out "
-            "are always required. Any explicit parameter overrides the preset."
-        )
-    )
-
-    # I/O — npz_lh/rh optional when --preset is used
-    ap.add_argument("--npz_lh", default=None, help="LH template .npz (auto-loaded with --preset)")
-    ap.add_argument("--npz_rh", default=None, help="RH template .npz (auto-loaded with --preset)")
-    ap.add_argument("--values_csv", default=None, help="CSV with columns: hemi, region, value")
-    ap.add_argument("--out", default=None, help="Output PNG path")
-
-    # colormap — always chosen by the user
-    ap.add_argument("--cmap", default=None, help="Matplotlib colormap name, e.g. RdBu_r, viridis")
-    ap.add_argument("--vmin", type=float, default=None,
-                    help="Colormap minimum value. If omitted (with --vmax), auto-computed "
-                         "as a symmetric range from --values_csv.")
-    ap.add_argument("--vmax", type=float, default=None,
-                    help="Colormap maximum value. If omitted (with --vmin), auto-computed "
-                         "as a symmetric range from --values_csv.")
-
-    # rendering — all optional, override preset or fallback defaults
-    ap.add_argument("--size", type=int, default=None)
-    ap.add_argument("--pad", type=int, default=None)
-    ap.add_argument("--supersample", type=int, default=None)
-    ap.add_argument("--base_gray", type=int, default=None, help="Pill luminance (0=black, 255=white)")
-    ap.add_argument("--light_strength", type=float, default=None, help="Pill shading strength")
-    ap.add_argument("--dome_strength", type=float, default=None, help="0..1 mix of dome vs directional illumination")
-    ap.add_argument("--shadow_dx", type=int, default=None)
-    ap.add_argument("--shadow_dy", type=int, default=None)
-    ap.add_argument("--shadow_blur", type=int, default=None)
-    ap.add_argument("--shadow_alpha", type=int, default=None)
-    ap.add_argument("--edges_width", type=int, default=None)
-    ap.add_argument("--edges_alpha", type=int, default=None)
-    ap.add_argument("--edges_color", type=str, default=None,
-                    choices=["light", "dark", "custom", "none"],
-                    help="Edges style: light|dark|custom|none")
-    ap.add_argument("--edges_rgb", type=str, default="190,190,190",
-                    help="Used only if --edges_color=custom. Format: R,G,B")
-    ap.add_argument("--edges_include_outline", action="store_true",
-                    help="If set, also draw the outer amygdala boundary")
-    ap.add_argument("--shade_mode", type=str, default=None, choices=["on_data", "off"],
-                    help="Apply shading to coloured nuclei (on_data) or disable (off)")
-    ap.add_argument("--shade_strength", type=float, default=None,
-                    help="Shading intensity on colour overlay (recommended: 0.10)")
-
-    # colorbar
-    cb = ap.add_mutually_exclusive_group()
+        help="Official style; loads the built-in templates. Any option below overrides it.")
+    main_opts.add_argument(
+        "--values_csv", default=None, metavar="CSV",
+        help="Input CSV with columns hemi, region, value. Regions not listed stay grey.")
+    main_opts.add_argument("--out", default=None, metavar="PNG", help="Output PNG file (required).")
+    main_opts.add_argument("--cmap", default=None, metavar="NAME",
+                           help="Matplotlib colormap (default: RdBu_r).")
+    main_opts.add_argument("--vmin", type=float, default=None,
+                           help="Lower colormap limit (use together with --vmax).")
+    main_opts.add_argument("--vmax", type=float, default=None,
+                           help="Upper colormap limit. If both are omitted: symmetric around 0 "
+                                "when values cross zero, otherwise the data min-max.")
+    cb = main_opts.add_mutually_exclusive_group()
     cb.add_argument("--colorbar", dest="colorbar", action="store_true",
-                    help="Add centered colorbar below the amygdalae (default: on)")
+                    help="Draw the colorbar (default).")
     cb.add_argument("--no-colorbar", dest="colorbar", action="store_false",
-                    help="Skip colorbar")
+                    help="Omit the colorbar.")
     ap.set_defaults(colorbar=True)
+
+    # ---- appearance (advanced) ----
+    adv = ap.add_argument_group(
+        "appearance (advanced)",
+        "Defaults come from --preset (light / dark). Edge options may have no visible "
+        "effect with the light preset.")
+    adv.add_argument("--npz_lh", default=None, metavar="NPZ", help="Custom left-hemisphere template.")
+    adv.add_argument("--npz_rh", default=None, metavar="NPZ", help="Custom right-hemisphere template.")
+    adv.add_argument("--size", type=int, default=None, metavar="PX",
+                     help="Size of each hemisphere in pixels (2200).")
+    adv.add_argument("--pad", type=int, default=None, metavar="PX", help="Margin around each hemisphere (140).")
+    adv.add_argument("--supersample", type=int, default=None, metavar="N",
+                     help="Supersampling factor for smoother boundaries (2).")
+    adv.add_argument("--base_gray", type=int, default=None, metavar="0-255",
+                     help="Gray level of the template (250 / 50).")
+    adv.add_argument("--light_strength", type=float, default=None, metavar="F",
+                     help="Shading of the gray template (0.055).")
+    adv.add_argument("--dome_strength", type=float, default=None, metavar="0-1",
+                     help="Weight of central vs directional light (0.35).")
+    adv.add_argument("--shade_mode", type=str, default=None, choices=["on_data", "off"],
+                     help="Shade the coloured regions or not (on_data).")
+    adv.add_argument("--shade_strength", type=float, default=None, metavar="F",
+                     help="Shading of the coloured regions (0.10).")
+    adv.add_argument("--shadow_dx", type=int, default=None, metavar="PX", help="Shadow x offset (22).")
+    adv.add_argument("--shadow_dy", type=int, default=None, metavar="PX", help="Shadow y offset (26).")
+    adv.add_argument("--shadow_blur", type=int, default=None, metavar="PX", help="Shadow blur radius (30).")
+    adv.add_argument("--shadow_alpha", type=int, default=None, metavar="0-255", help="Shadow opacity (50).")
+    adv.add_argument("--edges_color", type=str, default=None,
+                     choices=["light", "dark", "custom", "none"],
+                     help="Edge colour (dark / light).")
+    adv.add_argument("--edges_rgb", type=str, default="190,190,190", metavar="R,G,B",
+                     help="Edge colour when --edges_color custom.")
+    adv.add_argument("--edges_width", type=int, default=None, metavar="PX", help="Edge width (1).")
+    adv.add_argument("--edges_alpha", type=int, default=None, metavar="0-255", help="Edge opacity (45).")
+    adv.add_argument("--edges_include_outline", action="store_true",
+                     help="Also draw the outer amygdala boundary.")
 
     args = ap.parse_args()
 
@@ -701,16 +696,15 @@ Advanced (full manual control):
         values_lh, values_rh = vl, vr
 
     # ----------------------------
-    # vmin/vmax: explicit CLI values always win. If neither is given,
-    # auto-compute a symmetric range from the input data so the diverging
-    # colormap's white point always sits at zero -- regardless of whether
-    # the input is z-scores (small range) or e.g. volume in mm^3 (large
-    # range). Suggested by S. Lariviere.
+    # vmin/vmax: explicit CLI values always win. If neither is given, the
+    # range is computed from the input data: symmetric around zero when the
+    # data cross zero, literal min-max otherwise (see below).
+    # Suggested by S. Lariviere.
     # ----------------------------
     if (vmin is None) != (vmax is None):
         raise SystemExit(
             "[ERROR] --vmin and --vmax must be provided together, or omitted together "
-            "to auto-compute a symmetric range from --values_csv."
+            "to compute the range automatically from --values_csv."
         )
 
     if vmin is None and vmax is None:
