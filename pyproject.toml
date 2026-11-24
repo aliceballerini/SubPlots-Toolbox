@@ -1,16 +1,18 @@
 [build-system]
-requires = ["setuptools>=68.0", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "subplots"
-version = "0.2.0"
+version = "0.1.0"
 description = "2.5D publication-ready figures of subcortical nuclei (amygdala, hippocampus, thalamus) from pre-computed scalar values."
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "BSD-3-Clause" }
+license = "BSD-3-Clause AND CC-BY-4.0"
+license-files = ["LICENSE", "subplots/data/templates/LICENSE"]
 authors = [
     { name = "Alice Ballerini", email = "alice.ballerini@unimore.it" },
+    { name = "Tudor Sintu",  email = "Tudor.Sintu@usherbrooke.ca" },
     { name = "Sara Larivière",  email = "Sara.Lariviere@usherbrooke.ca" },
     { name = "Anna Elisabetta Vaudano", email = "annaelisabetta.vaudano@unimore.it"  },
 ]
@@ -26,12 +28,12 @@ keywords = [
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: BSD License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering :: Visualization",
     "Topic :: Scientific/Engineering :: Medical Science Apps.",
     "Operating System :: OS Independent",
@@ -55,11 +57,12 @@ amy-plot = "subplots.scripts.amy_plot:main"
 hippo-plot = "subplots.scripts.hippo_plot:main"
 thal-plot = "subplots.scripts.thal_plot:main"
 
-[tool.setuptools]
-packages = ["subplots", "subplots.scripts"]
+# Finds subplots and all its subpackages (requires __init__.py in
+# subplots/ and subplots/scripts/).
+[tool.setuptools.packages.find]
+include = ["subplots*"]
 
-# Bundles the NPZ templates and any custom colormap CSVs into the wheel.
-# MANIFEST.in mirrors this for the sdist -- keep both in sync.
+# Bundles the NPZ templates and the custom colormap CSVs into the package.
 [tool.setuptools.package-data]
 subplots = [
     "data/templates/signature/*.npz",
