@@ -9,7 +9,7 @@ What it's built to do:
 - 🪶 require no FreeSurfer / VTK / heavy dependencies at plot-time,
 - ⚡ work out-of-the-box via one CLI command per structure.
 
-Built in the same spirit as [ENIGMA Toolbox](https://github.com/MICA-MNI/ENIGMA), SubPlots is a lightweight visualization layer, not an analysis pipeline. It doesn't segment or compute anything; it just draws what you give it, beautifully 💅🏻​
+Built in the same spirit as [ENIGMA Toolbox](https://github.com/MICA-MNI/ENIGMA), SubPlots is a lightweight visualization layer, not an analysis pipeline. It doesn't segment or compute anything; it just draws what you give it, beautifully 💅🏻
 
 ---
 
@@ -197,8 +197,7 @@ SubPlots-Toolbox/
 ├── tools/
 │   ├── amy_volumes_to_csv.py        # FreeSurfer → CSV converters
 │   ├── hippo_volumes_to_csv.py
-│   ├── thal_volumes_to_csv.py
-│   └── benchmark.py                 # developer timing script
+│   └── thal_volumes_to_csv.py
 │
 ├── docs/
 │   ├── out_examples/                # example outputs
