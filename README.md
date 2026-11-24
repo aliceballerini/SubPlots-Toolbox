@@ -2,24 +2,25 @@
 
 **2.5D publication-ready figures of subcortical nuclei** — amygdala, hippocampus, thalamus — straight from a CSV of your own scalar values (volumes, t-values, effect sizes, whatever you've got).
 
-Born as *AmyFF* (amygdala-only), now all grown up. Same philosophy, more brains:
+What it's built to do:
 
 - 🎨 produce publication-ready figures,
 - 🔁 be fully reproducible,
 - 🪶 require no FreeSurfer / VTK / heavy dependencies at plot-time,
 - ⚡ work out-of-the-box via one CLI command per structure.
 
-Built in the same spirit as [ENIGMA-Toolbox](https://github.com/MICA-MNI/ENIGMA)'s plotting functions — a lightweight visualization layer, not an analysis pipeline. It doesn't segment or compute anything; it just draws what you give it, beautifully.
+Built in the same spirit as [ENIGMA Toolbox](https://github.com/MICA-MNI/ENIGMA), SubPlots is a lightweight visualization layer, not an analysis pipeline. It doesn't segment or compute anything; it just draws what you give it, beautifully 💅🏻​
 
 ---
 
 ## 🧩 Features
 
-- 2.5D "pill" rendering of left and right hemispheres, for 3 structures
+- 2.5D rendering of left and right hemispheres for 3 structures
 - Subnuclei/subregion overlays straight from your CSV values
 - Built-in anatomical templates — no external atlas or FreeSurfer install required to *plot*
 - Official **Light** / **Dark** presets, fully reproducible
 - Single PNG output per run (LH + RH, optional colorbar)
+- Helper scripts to turn FreeSurfer subregional volumes into a ready-to-plot CSV
 
 | Structure | Command | Regions |
 |---|---|---|
@@ -35,9 +36,16 @@ Create a clean environment (recommended):
 
 ```bash
 python -m venv .subplots
-source .subplots/bin/activate
+source .subplots/bin/activate        # Windows: .subplots\Scripts\activate
 pip install -U pip
-pip install subplots
+```
+
+Clone the repository and install SubPlots from the local folder:
+
+```bash
+git clone https://github.com/aliceballerini/SubPlots-Toolbox.git
+cd SubPlots-Toolbox
+pip install .
 ```
 
 Requires Python ≥ 3.9. Dependencies (`numpy`, `Pillow`, `matplotlib`) come along for the ride automatically.
@@ -49,56 +57,37 @@ hippo-plot --help
 thal-plot --help
 ```
 
+Planning to modify the code? Install in editable mode instead, so your changes take effect without reinstalling:
+
+```bash
+pip install -e .
+```
+
+To update to the latest version:
+
+```bash
+cd SubPlots-Toolbox
+git pull
+pip install .
+```
+
 ---
 
 ## 🚀 Quick start
 
-Each structure ships two official presets, `light` and `dark`, which auto-load the right templates and aesthetic defaults. Bring your data and a colormap, that's it:
+Each structure ships two official presets, `light` and `dark`, which auto-load the right templates and aesthetic defaults. Bring your data and a colormap, that's it (run from the repository folder, where `examples/` lives):
 
 ```bash
-amy-plot   --preset light --cmap RdBu_r --values_csv examples/amy_values.csv   --out amy.png
-hippo-plot --preset dark  --cmap RdBu_r --values_csv examples/hippo_values.csv --out hippo.png
-thal-plot  --preset light --cmap RdBu_r --values_csv examples/thal_values.csv  --out thal.png
+amy-plot   --preset light --cmap RdBu_r --values_csv examples/amy_values.csv   --out out/amy.png
+hippo-plot --preset dark  --cmap RdBu_r --values_csv examples/hippo_values.csv --out out/hippo.png
+thal-plot  --preset light --cmap RdBu_r --values_csv examples/thal_values.csv  --out out/thal.png
 ```
 
-Omit `--vmin`/`--vmax` and the colormap range is computed automatically from your data. Pin it explicitly whenever you need the same scale across a batch of figures:
+Omit `--vmin`/`--vmax` and the colormap range is computed automatically from your data: symmetric around zero when your values cross zero, the literal data range when they're all the same sign. Pin it explicitly whenever you need the same scale across a batch of figures:
 
 ```bash
 amy-plot --preset light --cmap RdBu_r --vmin -2 --vmax 2 \
-         --values_csv examples/amy_values.csv --out amy.png
-```
-
----
-
-## 📁 Project structure
-
-```
-SubPlots-Toolbox/
-│
-├── subplots/
-│   ├── __init__.py
-│   ├── cmaps.py
-│   ├── cmaps/
-│   ├── data/
-│   │   └── templates/signature/     # NPZ templates, per structure & hemisphere
-│   └── scripts/
-│       ├── amy_plot.py              # amy-plot entrypoint
-│       ├── hippo_plot.py            # hippo-plot entrypoint
-│       └── thal_plot.py             # thal-plot entrypoint
-│
-├── docs/
-│   ├── out_examples/                # example outputs
-│   └── qc/                          # QC signature images
-│
-├── examples/
-│   ├── amy_values.csv
-│   ├── hippo_values.csv
-│   └── thal_values.csv
-│
-├── out/                              # your rendered PNGs land here
-├── pyproject.toml
-├── MANIFEST.in
-└── README.md
+         --values_csv examples/amy_values.csv --out out/amy.png
 ```
 
 ---
@@ -131,6 +120,31 @@ rh,basal,1.5
 
 ---
 
+## 🔄 From FreeSurfer to CSV
+
+Ran the FreeSurfer subregional segmentation? The scripts in `tools/` convert its volumetric output into a SubPlots-ready CSV, one script per structure:
+
+| Structure | Script |
+|---|---|
+| Amygdala | `tools/amy_volumes_to_csv.py` |
+| Hippocampus | `tools/hippo_volumes_to_csv.py` |
+| Thalamus | `tools/thal_volumes_to_csv.py` |
+
+Each script reads the left- and right-hemisphere volume files, maps the FreeSurfer labels to the SubPlots region names, and writes a bilateral `hemi,region,value` CSV. Both input formats are accepted:
+
+- the standard FreeSurfer statistics files (e.g. `amygdalar-nuclei.lh.T1.v22.stats` / `amygdalar-nuclei.rh.T1.v22.stats`),
+- the two-column text output of `segment_subregions`, FreeSurfer 7.3+ (e.g. `lh.amygNucVolumes.txt` / `rh.amygNucVolumes.txt`).
+
+For the hippocampus and thalamus, FreeSurfer labels that SubPlots represents as a single region (e.g. CA2 and CA3 → `ca2ca3`, the pulvinar subdivisions → `pulvinar`) are summed within each hemisphere.
+
+```bash
+python tools/amy_volumes_to_csv.py --help     # see the arguments for each script
+```
+
+Already have your own statistics? Skip the conversion and write the CSV yourself.
+
+---
+
 ## 🗺️ Templates
 
 SubPlots ships with built-in, normalized anatomical templates for all three structures, at `subplots/data/templates/signature/`. Bundled straight into the package, so you get:
@@ -138,6 +152,8 @@ SubPlots ships with built-in, normalized anatomical templates for all three stru
 - no external downloads,
 - identical rendering across systems,
 - full reproducibility, every time.
+
+The templates are original drawings, created from FreeSurfer subregional segmentations inspected in 3D Slicer. They are schematic, not stereotaxic: they preserve which regions border one another, not metric distances.
 
 ---
 
@@ -155,19 +171,69 @@ amy-plot --preset dark --cmap RdBu_r --vmin -2 --vmax 2 \
          --values_csv examples/amy_values.csv --out out/amy_dark.png
 ```
 
-Want full manual control instead of a preset? Every underlying parameter (canvas size/padding, shadow, edges, shading strength, colorbar on/off...) can be set explicitly — run `amy-plot --help` for the complete list.
+Want full manual control instead of a preset? The underlying parameters (canvas size/padding, shadow, shading strength, colorbar on/off...) can be set explicitly — run `amy-plot --help` for the complete list.
+
+---
+
+## 📁 Project structure
+
+```
+SubPlots-Toolbox/
+│
+├── subplots/
+│   ├── __init__.py
+│   ├── cmaps.py
+│   ├── cmaps/                       # custom colormaps (CSV)
+│   ├── data/
+│   │   └── templates/
+│   │       ├── LICENSE              # CC BY 4.0, templates only
+│   │       └── signature/           # NPZ templates, per structure & hemisphere
+│   └── scripts/
+│       ├── __init__.py
+│       ├── amy_plot.py              # amy-plot entrypoint
+│       ├── hippo_plot.py            # hippo-plot entrypoint
+│       └── thal_plot.py             # thal-plot entrypoint
+│
+├── tools/
+│   ├── amy_volumes_to_csv.py        # FreeSurfer → CSV converters
+│   ├── hippo_volumes_to_csv.py
+│   ├── thal_volumes_to_csv.py
+│   └── benchmark.py                 # developer timing script
+│
+├── docs/
+│   ├── out_examples/                # example outputs
+│   └── qc/                          # QC signature images
+│
+├── examples/
+│   ├── amy_values.csv
+│   ├── hippo_values.csv
+│   └── thal_values.csv
+│
+├── out/                             # your rendered PNGs land here
+├── CITATION.cff
+├── LICENSE                          # BSD 3-Clause, code
+├── pyproject.toml
+├── release_notes.md
+└── README.md
+```
+
+---
+
+## 🤝 Contributing & support
+
+Found a bug, have a question, or want a new feature? Open an [issue](https://github.com/aliceballerini/SubPlots-Toolbox/issues). Contributions are welcome through pull requests.
 
 ---
 
 ## 📜 License
 
-BSD 3-Clause — see `LICENSE`.
+- **Code**: BSD 3-Clause — see [`LICENSE`](LICENSE).
+- **Templates** (`subplots/data/templates/`): CC BY 4.0 — see [`subplots/data/templates/LICENSE`](subplots/data/templates/LICENSE). Reusing them outside SubPlots? Please credit SubPlots-Toolbox.
 
 ## ✍️ Citing
 
-If SubPlots earns a place in your figures, please cite the accompanying software paper (in preparation) and give a nod to [ENIGMA-Toolbox](https://github.com/MICA-MNI/ENIGMA), whose conventions inspired this project.
+If SubPlots earns a place in your figures, please cite the accompanying software paper (in preparation). Citation metadata are provided in [`CITATION.cff`](CITATION.cff) — or just hit **"Cite this repository"** on the GitHub page. And give a nod to [ENIGMA Toolbox](https://github.com/MICA-MNI/ENIGMA), whose conventions inspired this project.
 
 ## 📣 Acknowledgments
 
-Developed at the University of Modena and Reggio Emilia (Italy) by Alice Ballerini, with contributions from Sara Larivière (Université de Sherbrooke, Canada). 
-Visual conventions inspired by ENIGMA-Toolbox.
+Developed at the University of Modena and Reggio Emilia (Italy) by Alice Ballerini, with contributions from Sara Larivière and Tudor Sintu (Université de Sherbrooke, Canada).
