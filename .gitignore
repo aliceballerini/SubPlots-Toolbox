@@ -1,10 +1,19 @@
-__pycache__/
-*.pyc
-*.pyo
+# macOS / R
 .DS_Store
 .Rhistory
-.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
 build/
 dist/
-*.egg-info/
-out/*.png
+
+# Virtual environments
+.venv/
+.subplots/
+venv/
+
+# Rendered output (keep the folder, not its content)
+out/*
+!out/.gitkeep
