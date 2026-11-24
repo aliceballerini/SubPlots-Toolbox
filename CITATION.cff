@@ -1,0 +1,31 @@
+cff-version: 1.0.0
+message: "If you use SubPlots in your research, please cite it as below."
+type: software
+title: "SubPlots: A Visualization Toolbox for Amygdala, Hippocampus, and Thalamus FreeSurfer’s Subsegmentations"
+abstract: >-
+  A Python toolbox for generating publication-ready 2.5D visualizations of
+  FreeSurfer subregional segmentation outputs (amygdala nuclei, hippocampal
+  subfields and thalamic nuclei).
+authors:
+  - family-names: Ballerini
+    given-names: Alice
+    affiliation: "University of Modena and Reggio Emilia"
+  - family-names: Sintu
+    given-names: Tudor
+    affiliation: "Université de Sherbrooke"
+  - family-names: Larivière
+    given-names: Sara
+    affiliation: "Université de Sherbrooke"
+  - family-names: Vaudano
+    given-names: Anna Elisabetta
+    affiliation: "University of Modena and Reggio Emilia"
+license: BSD-3-Clause
+repository-code: "https://github.com/aliceballerini/SubPlots-Toolbox"
+version: 0.1.0
+keywords:
+  - neuroimaging
+  - FreeSurfer
+  - amygdala
+  - hippocampus
+  - thalamus
+  - visualization
