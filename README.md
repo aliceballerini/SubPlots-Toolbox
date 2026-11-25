@@ -15,8 +15,7 @@ Built in the same spirit as [ENIGMA Toolbox](https://github.com/MICA-MNI/ENIGMA)
 
 ## 🎬 See it in action
 
-From installation to your first figures in under 3 minutes:
-https://github.com/user-attachments/assets/92859bd1-7a1c-4a29-be57-d53a35c87d2e
+From installation to your first figures in under 3 minutes: [video 🎬](https://github.com/user-attachments/assets/92859bd1-7a1c-4a29-be57-d53a35c87d2e)
 
 ---
 
