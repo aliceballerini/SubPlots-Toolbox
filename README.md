@@ -13,6 +13,13 @@ Built in the same spirit as [ENIGMA Toolbox](https://github.com/MICA-MNI/ENIGMA)
 
 ---
 
+## 🎬 See it in action
+
+From installation to your first figures in under 3 minutes:
+https://github.com/user-attachments/assets/92859bd1-7a1c-4a29-be57-d53a35c87d2e
+
+---
+
 ## 🧩 Features
 
 - 2.5D rendering of left and right hemispheres for 3 structures
