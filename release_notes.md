@@ -16,6 +16,3 @@ All notable changes to this project are documented here. Format loosely follows 
 - Installation via `pip install .` from a local clone, including templates and colormaps.
 - Licensing: code under BSD 3-Clause (`LICENSE`), templates under CC BY 4.0 (`subplots/data/templates/LICENSE`).
 - Citation metadata (`CITATION.cff`).
-
-### Known issues
-- `--edges_width` / `--edges_color` have no visible effect with the light preset: region separations there are rendered as gaps between template polygons, not as drawn edge lines.
