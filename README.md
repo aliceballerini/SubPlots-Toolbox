@@ -241,4 +241,4 @@ If SubPlots earns a place in your figures, please cite the accompanying software
 
 ## 📣 Acknowledgments
 
-Developed at the University of Modena and Reggio Emilia (Italy) by Alice Ballerini, with contributions from Sara Larivière and Tudor Sintu (Université de Sherbrooke, Canada).
+Developed at the University of Modena and Reggio Emilia (Italy) by Alice Ballerini, under the supervision of Anna Elisabetta Vaudano, with contributions from Sara Larivière and Tudor Sintu (Université de Sherbrooke, Canada). 
