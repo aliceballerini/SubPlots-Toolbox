@@ -237,7 +237,8 @@ Found a bug, have a question, or want a new feature? Open an [issue](https://git
 
 ## ✍️ Citing
 
-If SubPlots earns a place in your figures, please cite the accompanying software paper (submitted). [Pre print](https://doi.org/10.64898/2026.12.15.774116) available. Citation metadata are provided in [`CITATION.cff`](CITATION.cff) — or just hit **"Cite this repository"** on the GitHub page. And give a nod to [ENIGMA Toolbox](https://github.com/MICA-MNI/ENIGMA), whose conventions inspired this project.
+If SubPlots earns a place in your figures, please cite the accompanying software paper (submitted). [Pre print](https://www.biorxiv.org/content/10.64898/2026.12.15.774116v1) available on bioRxiv.
+Citation metadata are provided in [`CITATION.cff`](CITATION.cff) — or just hit **"Cite this repository"** on the GitHub page. And give a nod to [ENIGMA Toolbox](https://github.com/MICA-MNI/ENIGMA), whose conventions inspired this project.
 
 ## 📣 Acknowledgments
 
